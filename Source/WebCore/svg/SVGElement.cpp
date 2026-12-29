@@ -71,7 +71,6 @@
 #include "ShadowRoot.h"
 #include "StyleAdjuster.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyleExtractor.h"
 #include "StyleKeyword+Mappings.h"
 #include "StyleResolver.h"
 #include "StyleUpdate.h"
@@ -742,13 +741,8 @@ const Style::ComputedStyle* SVGElement::computedStyle(const std::optional<Style:
 
 ColorInterpolation SVGElement::colorInterpolation() const
 {
-    if (auto renderer = this->renderer())
-        return renderer->style().colorInterpolationFilters();
-
-    // Try to determine the property value from the computed style.
-    if (auto value = Style::Extractor(const_cast<SVGElement*>(this)).propertyValue(CSSPropertyID::ColorInterpolationFilters, Style::Extractor::UpdateLayout::No))
-        return fromCSSValue<ColorInterpolation>(*value);
-
+    if (CheckedPtr style = renderOrDisplayContentsOrNoneStyle())
+        return style->colorInterpolationFilters();
     return ColorInterpolation::Auto;
 }
 
